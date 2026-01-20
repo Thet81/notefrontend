@@ -20,6 +20,8 @@ const App = ()=> {
   }
 ]
 
+// fixed the bug
+
 return (
   <div>
    <ul>
