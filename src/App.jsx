@@ -19,6 +19,9 @@ const App = ()=> {
     important: true
   }
 ]
+
+// fixed the bug
+
 // checkout
 // main branch is doing greate
 return (
