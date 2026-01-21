@@ -1,7 +1,7 @@
 
 import Note from "./components/Note"
 import { useState, useEffect } from "react"
-import axios from 'axios'
+import NoteServices from './services/notes'
 
 const App = ()=> {
 const [notes, setNotes] = useState([])
@@ -10,28 +10,41 @@ const [showAll, setShowAll] = useState(true)
 
 useEffect(()=> {
   console.log('effect')
-  axios.get('http://localhost:3001/notes')
-  .then(response=> {
-    console.log('promise fullfilled')
-    setNotes(response.data)
-  })
+  NoteServices.getAll()
+    .then(initialnotes=> {
+      setNotes(initialnotes)
+    })
 },[])
 console.log('render', notes.length, 'notes')
+
 const addNote = (e)=> {
   e.preventDefault()
+
   const noteObject = {
     content : newNote,
     important : Math.random() > 0.5,
-    id : String(notes.length + 1)
   }
-  setNotes(notes.concat(noteObject))
-  setNewNote('')
-  console.log(notes)
+  NoteServices.create(noteObject)
+    .then(response=> {
+      setNotes(notes.concat(response))
+    })
+ 
 }
 //  we must assign an event handler to synchronizes the changes made to the input to the 
 // component's state
 const handleChange = (e)=> {
   setNewNote(e.target.value)
+}
+
+const toggleImportanceOf = (id)=> {
+  console.log('note with id of ', id , 'needs to be toggled')
+  const note = notes.find(n => n.id === id)
+  const updatedNote = {...note, important : !note.important}
+
+  NoteServices.update(id,updatedNote)
+    .then(response=> {
+      setNotes(notes.map(note => note.id === id ? response : note))
+    })
 }
  console.log(notes)
 let notesToShow = showAll ? notes : notes.filter(note=> note.important)
@@ -45,7 +58,10 @@ return (
    <ul>
      {
       notesToShow.map((note)=> (
-        <Note key={note.id} content = {note.content}/>
+        <Note key={note.id}
+              note = {note}
+              toggleImportanceOf={()=>toggleImportanceOf(note.id)}
+              />
       ))
     }
    </ul>
