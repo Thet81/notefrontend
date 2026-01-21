@@ -1,27 +1,22 @@
 
 import Note from "./components/Note"
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import axios from 'axios'
+
 const App = ()=> {
-  const [notes, setNotes] = useState([
-  {
-    id: 1,
-    content: 'HTML is easy',
-    important: true
-  },
-  {
-    id: 2,
-    content: 'Browser can execute only JavaScript',
-    important: false
-  },
-  {
-    id: 3,
-    content: 'GET and POST are the most important methods of HTTP protocol',
-    important: true
-  }
-])
+const [notes, setNotes] = useState([])
 const [newNote, setNewNote] = useState('add new note')
 const [showAll, setShowAll] = useState(true)
 
+useEffect(()=> {
+  console.log('effect')
+  axios.get('http://localhost:3001/notes')
+  .then(response=> {
+    console.log('promise fullfilled')
+    setNotes(response.data)
+  })
+},[])
+console.log('render', notes.length, 'notes')
 const addNote = (e)=> {
   e.preventDefault()
   const noteObject = {
@@ -38,8 +33,10 @@ const addNote = (e)=> {
 const handleChange = (e)=> {
   setNewNote(e.target.value)
 }
+ console.log(notes)
 let notesToShow = showAll ? notes : notes.filter(note=> note.important)
 return (
+ 
   <div>
     <h1>Notes</h1>
     <div>
