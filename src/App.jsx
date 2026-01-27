@@ -2,20 +2,25 @@
 import Note from "./components/Note"
 import { useState, useEffect } from "react"
 import NoteServices from './services/notes'
-
+import Footer from "./components/Footer"
+import Notification from "./components/Notification"
 const App = ()=> {
 const [notes, setNotes] = useState([])
 const [newNote, setNewNote] = useState('add new note')
 const [showAll, setShowAll] = useState(true)
+const [errorMessage, setErrorMessage] = useState(null)
+const [count ,setCount] = useState(0)
 
 useEffect(()=> {
   console.log('effect')
   NoteServices.getAll()
     .then(initialnotes=> {
+      console.log('promise success')
       setNotes(initialnotes)
     })
+    console.log('outer code in effect')
 },[])
-console.log('render', notes.length, 'notes')
+// console.log('render', notes.length, 'notes')
 
 const addNote = (e)=> {
   e.preventDefault()
@@ -45,12 +50,32 @@ const toggleImportanceOf = (id)=> {
     .then(response=> {
       setNotes(notes.map(note => note.id === id ? response : note))
     })
+    .catch(err=> {
+      setErrorMessage(err)
+      setTimeout(()=> {
+        setErrorMessage(null)
+      },3000)
+    })
 }
- console.log(notes)
+
+const changeCount = ()=> {
+  setCount(count + 1)
+}
+
 let notesToShow = showAll ? notes : notes.filter(note=> note.important)
+// conditional rendering 
+// if the data is null do not render anything at all
+if (notes === null) {
+  return null
+}
+
+console.log('rendering')
+
 return (
  
   <div>
+    <button onClick={changeCount}>Increase Count</button>
+    <Notification message={errorMessage}/>
     <h1>Notes</h1>
     <div>
       <button onClick={()=>setShowAll(!showAll)}>{showAll ? 'important' : 'all'}</button>
@@ -73,6 +98,7 @@ return (
       />
     <button type="submit">save</button>
    </form>
+   <Footer/>
   </div>
 )
 }
