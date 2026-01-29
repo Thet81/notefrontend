@@ -1,6 +1,6 @@
 
 import axios from "axios";
-const baseUrl = "https://notebackend.up.railway.app/api/notes"
+const baseUrl = "/api/notes"
 
 const getAll = ()=> {
     const request =  axios.get(baseUrl)
